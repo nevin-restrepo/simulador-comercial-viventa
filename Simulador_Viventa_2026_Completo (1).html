@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Compensación · Viventa 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#E5005B;
+  --pink-light:#FF2070;
+  --pink-dim:#FCE4EE;
+  --pink-mid:#F9B8D0;
+  --navy:#2B3252;
+  --navy-mid:#3D4870;
+  --navy-dim:#EEF0FF;
+  --yellow:#F5D900;
+  --white:#FFFFFF;
+  --bg:#F4F3F0;
+  --surface:#FFFFFF;
+  --border:#E4E2DC;
+  --text:#1A1918;
+  --text-2:#666460;
+  --text-3:#999590;
+  --green:#0E7A45;
+  --green-dim:#E6F5EE;
+  --amber:#925500;
+  --amber-dim:#FEF3E2;
+  --red:#A51C1C;
+  --red-dim:#FDECEC;
+  --purple:#6B21A8;
+  --purple-dim:#F3E8FF;
+  --radius:14px;
+  --radius-sm:9px;
+  --shadow:0 2px 12px rgba(43,50,82,.08);
+  --shadow-lg:0 8px 32px rgba(43,50,82,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:var(--navy);
+  padding:0 28px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:200;
+  min-height:54px;
+}
+.logo{
+  font-size:24px;font-weight:800;color:var(--pink);letter-spacing:-1.5px;
+  font-family:'Manrope',sans-serif;
+  flex-shrink:0;
+}
+.topbar-badge{
+  background:rgba(255,255,255,.1);
+  color:rgba(255,255,255,.7);
+  font-size:11px;font-weight:600;
+  padding:3px 10px;border-radius:20px;letter-spacing:.03em;
+}
+.trm-wrap{
+  margin-left:auto;
+  display:flex;align-items:center;gap:10px;
+}
+.trm-label{color:rgba(255,255,255,.5);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.trm-input-wrap{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:8px;padding:5px 12px;
+}
+.trm-input-wrap input{
+  width:88px;border:none;background:transparent;
+  font-family:'Manrope',sans-serif;font-size:15px;font-weight:700;
+  color:#fff;outline:none;
+}
+.trm-currency{color:rgba(255,255,255,.5);font-size:11px;font-weight:700}
+
+/* ── TABS ── */
+.tabs-bar{background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08);padding:0 28px}
+.tabs{display:flex;gap:0;max-width:1280px;margin:0 auto}
+.tab{
+  padding:11px 20px;font-size:13px;font-weight:600;
+  cursor:pointer;border:none;background:none;
+  color:rgba(255,255,255,.45);
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:all .18s;white-space:nowrap;font-family:'Manrope',sans-serif;
+}
+.tab:hover{color:rgba(255,255,255,.8)}
+.tab.active{color:var(--pink);border-bottom-color:var(--pink)}
+.page{display:none}.page.active{display:block}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1280px;margin:0 auto;padding:24px 28px}
+.grid-sim{display:grid;grid-template-columns:390px 1fr;gap:22px;align-items:start}
+
+/* ── CARDS ── */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.card-label{
+  font-size:10px;font-weight:800;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.1em;
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.card-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── ROLE SELECTOR ── */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.role-btn{
+  padding:10px 12px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  cursor:pointer;text-align:left;
+  transition:all .15s;
+  position:relative;overflow:hidden;
+}
+.role-btn::before{
+  content:'';position:absolute;inset:0;
+  background:var(--pink);opacity:0;transition:opacity .15s;
+}
+.role-btn:hover{border-color:var(--pink-mid);transform:translateY(-1px);box-shadow:0 4px 12px rgba(229,0,91,.12)}
+.role-btn.active{border-color:var(--pink);background:var(--pink-dim)}
+.rb-name{font-size:12px;font-weight:800;color:var(--text);position:relative}
+.rb-sub{font-size:10px;color:var(--text-3);margin-top:1px;position:relative;font-weight:600}
+.role-btn.active .rb-name{color:var(--pink)}
+
+/* ── INPUTS ── */
+.field{margin-bottom:10px}
+.f-label{font-size:11px;font-weight:700;color:var(--text-2);display:block;margin-bottom:4px;letter-spacing:.02em}
+input[type=number],select{
+  width:100%;
+  padding:8px 11px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-size:13px;font-weight:600;font-family:'Manrope',sans-serif;
+  background:var(--bg);color:var(--text);outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+input[type=number]:focus,select:focus{
+  border-color:var(--pink);
+  box-shadow:0 0 0 3px rgba(229,0,91,.1);
+  background:var(--white);
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* ── TOGGLE ── */
+.toggle-wrap{display:flex;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px}
+.tog{flex:1;padding:6px 8px;border:none;border-radius:6px;background:transparent;font-size:11px;font-weight:700;cursor:pointer;color:var(--text-3);font-family:'Manrope',sans-serif;transition:all .15s}
+.tog.active{background:var(--pink);color:#fff;box-shadow:0 2px 6px rgba(229,0,91,.3)}
+
+/* ── VC TABLE ── */
+.vc-tbl{width:100%;border-collapse:collapse}
+.vc-tbl th{
+  padding:7px 10px;text-align:center;
+  font-size:10px;font-weight:800;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.06em;
+  border-bottom:1px solid var(--border);
+  background:var(--bg);
+}
+.vc-tbl th:first-child{text-align:left}
+.vc-tbl td{padding:6px 6px;border-bottom:1px solid var(--border);vertical-align:middle}
+.vc-tbl td:first-child{padding-left:2px}
+.vc-tbl input{padding:6px 8px;font-size:13px;font-weight:700}
+/* Group separators: odd rows (Estratégica) get top border accent */
+.vc-tbl tbody tr.grp-top td{border-top:2px solid var(--border)}
+.vc-tbl tbody tr.grp-top{background:rgba(107,33,168,.04)}
+.vc-name{font-size:12px;font-weight:700;color:var(--text)}
+.vc-badge{
+  display:inline-block;font-size:10px;font-weight:700;
+  padding:1px 7px;border-radius:10px;margin-top:2px;
+}
+.badge-est{background:var(--purple-dim);color:var(--purple)}
+.badge-ali{background:var(--navy-dim);color:var(--navy)}
+.badge-b2b{background:var(--pink-dim);color:var(--pink)}
+
+/* ── DEDUCT ROWS ── */
+.deduct-grid{display:grid;grid-template-columns:1fr 90px 110px;gap:6px;align-items:end;margin-bottom:8px}
+.deduct-lbl{font-size:11px;font-weight:700;color:var(--text-2);padding-top:18px}
+
+/* ── RESULT SECTION ── */
+.res-section{margin-bottom:14px}
+
+/* Hero total */
+.hero-total{
+  background:var(--navy);
+  border-radius:var(--radius);
+  padding:20px 22px;
+  margin-bottom:14px;
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;
+}
+.hero-label{font-size:11px;font-weight:800;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.hero-role{font-size:13px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:12px}
+.hero-amount{font-size:36px;font-weight:800;color:#fff;letter-spacing:-1px;line-height:1}
+.hero-currency{font-size:14px;font-weight:700;color:rgba(255,255,255,.5);margin-left:6px}
+.hero-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px}
+.hero-badges{display:flex;flex-direction:column;gap:6px;text-align:right}
+.hero-pill{
+  display:inline-block;padding:4px 12px;border-radius:20px;
+  font-size:11px;font-weight:800;letter-spacing:.02em;
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);
+}
+.hero-pill.pink{background:var(--pink);color:#fff}
+.hero-pill.yellow{background:var(--yellow);color:var(--navy)}
+
+/* Metrics row */
+.metrics{display:grid;gap:10px;margin-bottom:14px}
+.metric{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;text-align:center;
+}
+.metric.accent{background:var(--pink-dim);border-color:var(--pink-mid)}
+.metric.green{background:var(--green-dim);border-color:#9FD9BC}
+.metric.navy{background:var(--navy-dim);border-color:#C5CAE8}
+.m-lbl{font-size:10px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.m-val{font-size:20px;font-weight:800;color:var(--text);line-height:1.1}
+.m-sub{font-size:10px;color:var(--text-3);margin-top:3px;font-weight:600}
+
+/* Breakdown box */
+.breakdown{background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;border:1px solid var(--border)}
+.bk-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px}
+.bk-row:last-child{border-bottom:none}
+.bk-row.sub{color:var(--text-2)}
+.bk-row.indent{padding-left:14px;color:var(--text-3);font-size:11px}
+.bk-row.total-line{font-weight:800;font-size:13px;border-top:1.5px solid var(--border);margin-top:4px;padding-top:8px}
+.bk-row.neg{color:var(--amber)}
+.bk-row.pending{color:var(--amber);font-size:11px}
+.val-pos{color:var(--green);font-weight:700}
+.val-neg{color:var(--red);font-weight:700}
+
+/* Alert */
+.alert{padding:10px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;margin-top:10px;line-height:1.5}
+.alert-ok{background:var(--green-dim);color:var(--green)}
+.alert-warn{background:var(--amber-dim);color:var(--amber)}
+.alert-err{background:var(--red-dim);color:var(--red)}
+.alert-info{background:var(--navy-dim);color:var(--navy)}
+.nota{font-size:10px;color:var(--text-3);margin-top:6px;line-height:1.6;font-weight:500}
+
+/* Bono box */
+.bono-card{
+  border-radius:var(--radius);padding:18px 20px;
+  border:1.5px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.bono-card.bono-ok{
+  background:linear-gradient(135deg,#F0FBF5 0%,#E6F5EE 100%);
+  border-color:#9FD9BC;
+}
+.bono-card.bono-ok::before{
+  content:'';position:absolute;top:0;right:0;
+  width:4px;height:100%;background:var(--green);
+}
+.bono-card.bono-part{
+  background:linear-gradient(135deg,#FFFBF0 0%,var(--amber-dim) 100%);
+  border-color:#F5C87A;
+}
+.bono-card.bono-part::before{
+  content:'';position:absolute;top:0;right:0;
+  width:4px;height:100%;background:var(--amber);
+}
+.bono-card.bono-no{
+  background:linear-gradient(135deg,#FFF8FA 0%,var(--pink-dim) 100%);
+  border-color:var(--pink-mid);
+}
+.bono-card.bono-no::before{
+  content:'';position:absolute;top:0;right:0;
+  width:4px;height:100%;background:var(--pink);
+}
+
+/* Section heading */
+.sec-h{font-size:10px;font-weight:800;color:var(--pink);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px}
+
+/* Progress bar */
+.pts-bar-wrap{margin:10px 0 4px}
+.pts-bar-track{height:6px;background:var(--border);border-radius:10px;overflow:hidden}
+.pts-bar-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--pink-light));border-radius:10px;transition:width .5s ease}
+.pts-bar-fill.green{background:linear-gradient(90deg,#27a060,#4cc88a)}
+.pts-bar-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text-3);font-weight:700;margin-top:3px}
+
+/* ── SENSIBILIDAD ── */
+.heat-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.heat-tbl th{padding:7px 8px;text-align:center;font-weight:700;color:var(--text-2);border-bottom:1.5px solid var(--border);background:var(--bg);font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.heat-tbl td{padding:6px 5px;text-align:center;border:1px solid var(--border);line-height:1.5;font-size:11px;font-weight:600}
+.ht-none{background:#FDECEC;color:#A51C1C}
+.ht-30{background:#FEF3E2;color:#925500}
+.ht-100{background:#E6F5EE;color:#0E7A45}
+.ht-over{background:#B7EDD4;color:#065C2F}
+.ht-insuf{background:var(--bg);color:var(--text-3)}
+.sens-filters{display:flex;gap:14px;flex-wrap:wrap}
+.sens-filters .field{margin:0;min-width:160px}
+
+/* ── REF TABLES ── */
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.ref-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.ref-tbl th{padding:7px 10px;text-align:center;font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.05em;background:var(--navy);color:#fff;border:1px solid var(--navy-mid)}
+.ref-tbl td{padding:6px 10px;text-align:center;border:1px solid var(--border);font-weight:600}
+.ref-tbl tr:nth-child(even) td{background:var(--bg)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:920px){
+  .grid-sim{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .wrap{padding:16px}
+  .topbar{padding:0 16px}
+  .tabs-bar{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">Viventa</div>
+  <span class="topbar-badge">Simulador de Compensación 2026</span>
+  <span class="topbar-badge" style="background:rgba(229,0,91,.25);color:#FF88AA">Incl. Otrosí Q2 · abr 2026</span>
+  <div class="trm-wrap">
+    <span class="trm-label">TRM</span>
+    <div class="trm-input-wrap">
+      <input type="number" id="trm_val" value="3800" min="2000" max="9000" step="10" oninput="calc()">
+      <span class="trm-currency">COP/USD</span>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('sim',this)">Simulador mensual</button>
+    <button class="tab" onclick="showPage('sens',this)">Sensibilidad trimestral</button>
+    <button class="tab" onclick="showPage('ref',this)">Tablas de referencia</button>
+  </div>
+</div>
+
+<!-- ══════════════ SIMULADOR ══════════════ -->
+<div id="page-sim" class="page active">
+<div class="wrap">
+<div class="grid-sim">
+
+<!-- ── PANEL IZQUIERDO ── -->
+<div id="left-panel">
+
+<!-- ROLES -->
+<div class="card">
+  <div class="card-label">Selecciona el rol</div>
+  <div class="role-grid">
+    <button class="role-btn active" onclick="setRole('ech')" id="rb-ech">
+      <div class="rb-name">ECH Senior</div><div class="rb-sub">Solo SV · COP</div>
+    </button>
+    <button class="role-btn" onclick="setRole('echj')" id="rb-echj">
+      <div class="rb-name">ECH Junior</div><div class="rb-sub">Solo SV · COP</div>
+    </button>
+    <button class="role-btn" onclick="setRole('aprendiz')" id="rb-aprendiz">
+      <div class="rb-name">Consultor Aprendiz</div><div class="rb-sub">SV + VC · USD</div>
+    </button>
+    <button class="role-btn" onclick="setRole('emprendedor')" id="rb-emprendedor">
+      <div class="rb-name">Cto. Emprendedor</div><div class="rb-sub">SV + VC · USD</div>
+    </button>
+    <button class="role-btn" onclick="setRole('experto')" id="rb-experto">
+      <div class="rb-name">Cto. Experto</div><div class="rb-sub">SV + VC · USD</div>
+    </button>
+    <button class="role-btn" onclick="setRole('inmobiliario')" id="rb-inmobiliario">
+      <div class="rb-name">Esp. Inmobiliario</div><div class="rb-sub">Solo VC · COP</div>
+    </button>
+  </div>
+</div>
+
+<!-- SV -->
+<div class="card" id="panel-sv">
+  <div class="card-label">Servicios Viventa — este mes</div>
+
+  <div id="aprendiz-toggle" style="display:none;margin-bottom:12px">
+    <div class="f-label">Período de vinculación</div>
+    <div class="toggle-wrap">
+      <button class="tog active" id="tog-early" onclick="setToggle('early')">Meses 1–6 — plan impulso</button>
+      <button class="tog" id="tog-late" onclick="setToggle('late')">Mes 7+ — escala por volumen</button>
+    </div>
+  </div>
+
+  <!-- ECH -->
+  <div id="sv-ech-fields">
+    <div class="row2">
+      <div class="field"><label class="f-label">Con vivienda (u.)</label><input type="number" id="sv_viv" value="6" min="0" max="60" oninput="calc()"></div>
+      <div class="field"><label class="f-label">Sin vivienda (u.)</label><input type="number" id="sv_noviv" value="3" min="0" max="60" oninput="calc()"></div>
+    </div>
+    <div class="field"><label class="f-label">Valor neto SV (COP / unidad)</label><input type="number" id="sv_valor_cop" value="420000" min="100000" oninput="calc()"></div>
+  </div>
+
+  <!-- Consultores -->
+  <div id="sv-cons-fields" style="display:none">
+    <div class="row2">
+      <div class="field"><label class="f-label">Con vivienda (u.)</label><input type="number" id="sv_viv_c" value="5" min="0" max="60" oninput="calc()"></div>
+      <div class="field"><label class="f-label">Sin vivienda (u.)</label><input type="number" id="sv_noviv_c" value="3" min="0" max="60" oninput="calc()"></div>
+    </div>
+    <div class="field"><label class="f-label">Valor neto SV (USD / unidad)</label><input type="number" id="sv_valor_usd" value="420" min="100" oninput="calc()"></div>
+  </div>
+</div>
+
+<!-- VC CONSULTORES -->
+<div class="card" id="panel-vc-cons" style="display:none">
+  <div class="card-label">Vivecasas — este mes</div>
+  <table class="vc-tbl">
+    <thead><tr>
+      <th>Tipo / Categoría</th>
+      <th style="width:80px">Unidades</th>
+      <th style="width:110px">Valor prom.<br>(COP Millones)</th>
+    </tr></thead>
+    <tbody>
+      <tr class="grp-top">
+        <td><div class="vc-name">★ Estratégica AAA</div><span class="vc-badge badge-est">100% al mes · 40 pts</span></td>
+        <td><input type="number" id="ce_aaa" value="1" min="0" max="20" oninput="calc()"></td>
+        <td><input type="number" id="vce_aaa" value="400" min="90" max="3000" oninput="calc()"></td>
+      </tr>
+      <tr>
+        <td><div class="vc-name">Aliada AAA</div><span class="vc-badge badge-ali">Anticipo + saldo · 25 pts</span></td>
+        <td><input type="number" id="ca_aaa" value="0" min="0" max="20" oninput="calc()"></td>
+        <td><input type="number" id="vca_aaa" value="400" min="90" max="3000" oninput="calc()"></td>
+      </tr>
+      <tr class="grp-top">
+        <td><div class="vc-name">★ Estratégica AA</div><span class="vc-badge badge-est">100% al mes · 40 pts</span></td>
+        <td><input type="number" id="ce_aa" value="0" min="0" max="20" oninput="calc()"></td>
+        <td><input type="number" id="vce_aa" value="200" min="90" max="3000" oninput="calc()"></td>
+      </tr>
+      <tr>
+        <td><div class="vc-name">Aliada AA</div><span class="vc-badge badge-ali">Anticipo + saldo · 25 pts</span></td>
+        <td><input type="number" id="ca_aa" value="1" min="0" max="20" oninput="calc()"></td>
+        <td><input type="number" id="vca_aa" value="300" min="90" max="3000" oninput="calc()"></td>
+      </tr>
+      <tr class="grp-top">
+        <td><div class="vc-name">★ Estratégica A</div><span class="vc-badge badge-est">100% al mes · 40 pts</span></td>
+        <td><input type="number" id="ce_a" value="0" min="0" max="20" oninput="calc()"></td>
+        <td><input type="number" id="vce_a" value="150" min="90" max="3000" oninput="calc()"></td>
+      </tr>
+      <tr>
+        <td><div class="vc-name">Aliada A</div><span class="vc-badge badge-ali">Anticipo + saldo · 25 pts</span></td>
+        <td><input type="number" id="ca_a" value="1" min="0" max="20" oninput="calc()"></td>
+        <td><input type="number" id="vca_a" value="280" min="90" max="3000" oninput="calc()"></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="nota">★ Estratégicas (Bolívar, etc.): comisión 100% pagada al mes al alcanzar "Preventa Ganada". Aliadas: anticipo fijo este mes; saldo cuando constructora recibe factura. Valor en COP millones.</p>
+</div>
+
+<!-- VC INMOBILIARIO -->
+<div class="card" id="panel-vc-inmo" style="display:none">
+  <div class="card-label">Vivecasas vendidas — este mes</div>
+  <table class="vc-tbl">
+    <thead><tr>
+      <th>Categoría</th>
+      <th style="width:80px">Unidades</th>
+      <th style="width:110px">Valor prom.<br>(COP Millones)</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><div class="vc-name">AAA</div><span class="vc-badge badge-ali">20 pts c/u</span></td><td><input type="number" id="i_aaa" value="2" min="0" max="30" oninput="calc()"></td><td><input type="number" id="vi_aaa" value="500" min="90" max="5000" oninput="calc()"></td></tr>
+      <tr><td><div class="vc-name">AA</div><span class="vc-badge badge-ali">20 pts c/u</span></td><td><input type="number" id="i_aa" value="1" min="0" max="30" oninput="calc()"></td><td><input type="number" id="vi_aa" value="320" min="90" max="5000" oninput="calc()"></td></tr>
+      <tr><td><div class="vc-name">A</div><span class="vc-badge badge-ali">20 pts c/u</span></td><td><input type="number" id="i_a" value="0" min="0" max="30" oninput="calc()"></td><td><input type="number" id="vi_a" value="180" min="90" max="5000" oninput="calc()"></td></tr>
+      <tr class="grp-top"><td><div class="vc-name">★ B2B / Creación propia</div><span class="vc-badge badge-b2b">40 pts c/u</span></td><td><input type="number" id="i_b2b" value="0" min="0" max="30" oninput="calc()"></td><td><input type="number" id="vi_b2b" value="250" min="90" max="5000" oninput="calc()"></td></tr>
+    </tbody>
+  </table>
+  <p class="nota">Valor en COP millones. Se calcula anticipo (1ª parte) cobrado este mes y saldo pendiente (2ª parte) al recibir factura constructora.</p>
+</div>
+
+<!-- BONO BOLÍVAR -->
+<div class="card" id="panel-bolivar" style="display:none">
+  <div class="card-label">Bono estratégico mensual</div>
+  <div class="field"><label class="f-label">Ventas estratégicas este mes (Bolívar + aliados en "Preventa Ganada")</label>
+    <input type="number" id="bolivar_u" value="0" min="0" max="20" oninput="calc()">
+  </div>
+  <p class="nota">≥3 ventas → +USD 300 · ≥4 ventas → +USD 500</p>
+</div>
+
+<!-- DESISTIDOS Y VARADOS -->
+<div class="card">
+  <div class="card-label">Desistidos y Varados</div>
+
+  <div class="row2" style="align-items:end">
+    <div class="field"><label class="f-label">SV Varados (pasaron a Facturado este mes)</label><input type="number" id="varados_sv" value="0" min="0" max="30" oninput="calc()"></div>
+    <div id="varado-nota" style="padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:11px;font-weight:700;color:var(--text-3);text-align:center;margin-bottom:10px">+$100.000 COP c/u</div>
+  </div>
+
+  <div id="vc-desistidos">
+    <div class="divider"></div>
+    <div style="font-size:11px;font-weight:800;color:var(--amber);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Vivecasas con desistimiento</div>
+    <div class="deduct-grid">
+      <div class="deduct-lbl">Estratégicas</div>
+      <div><label class="f-label">Unid.</label><input type="number" id="des_est_u" value="0" min="0" max="10" oninput="calc()"></div>
+      <div><label class="f-label">Comisión pagada</label><input type="number" id="des_est_v" value="500" min="0" oninput="calc()"></div>
+    </div>
+    <div class="deduct-grid">
+      <div class="deduct-lbl">Aliadas</div>
+      <div><label class="f-label">Unid.</label><input type="number" id="des_ali_u" value="0" min="0" max="10" oninput="calc()"></div>
+      <div><label class="f-label">Anticipo pagado</label><input type="number" id="des_ali_v" value="220" min="0" oninput="calc()"></div>
+    </div>
+  </div>
+
+  <div id="sv-desistidos-ech">
+    <div class="divider"></div>
+    <div style="font-size:11px;font-weight:800;color:var(--amber);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">SV con reversión de comisión</div>
+    <div class="deduct-grid">
+      <div class="deduct-lbl">SV revertidos</div>
+      <div><label class="f-label">Unid.</label><input type="number" id="des_sv_u" value="0" min="0" max="10" oninput="calc()"></div>
+      <div><label class="f-label">Comisión orig. (COP)</label><input type="number" id="des_sv_v" value="80000" min="0" oninput="calc()"></div>
+    </div>
+  </div>
+
+  <div id="sv-desistidos-cons" style="display:none">
+    <div class="divider"></div>
+    <div style="font-size:11px;font-weight:800;color:var(--amber);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">SV con reversión del 50%</div>
+    <div class="deduct-grid">
+      <div class="deduct-lbl">SV revertidos</div>
+      <div><label class="f-label">Unid.</label><input type="number" id="des_sv_cons_u" value="0" min="0" max="10" oninput="calc()"></div>
+      <div><label class="f-label">Comisión orig. (USD)</label><input type="number" id="des_sv_cons_v" value="200" min="0" oninput="calc()"></div>
+    </div>
+    <p class="nota">Consultores: solo se revierte el 50% de la comisión de SV.</p>
+  </div>
+</div>
+
+</div><!-- /left -->
+
+<!-- ── PANEL DERECHO ── -->
+<div id="resultado">
+  <div class="card" style="padding:48px;text-align:center;color:var(--text-3)">
+    <div style="font-size:32px;margin-bottom:12px">👆</div>
+    <div style="font-size:14px;font-weight:600">Selecciona un rol para comenzar</div>
+  </div>
+</div>
+
+</div><!-- /grid-sim -->
+</div><!-- /wrap -->
+</div><!-- /page-sim -->
+
+<!-- ══════════════ SENSIBILIDAD ══════════════ -->
+<div id="page-sens" class="page">
+<div class="wrap">
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-label">Filtros</div>
+    <div class="sens-filters">
+      <div class="field"><label class="f-label">Rol</label>
+        <select id="sens_rol" onchange="renderSens()">
+          <option value="ech">ECH Senior</option>
+          <option value="echj">ECH Junior</option>
+          <option value="aprendiz">Consultor Aprendiz (mes 7+)</option>
+          <option value="emprendedor">Consultor Emprendedor</option>
+          <option value="experto" selected>Consultor Experto</option>
+          <option value="inmobiliario">Esp. Inmobiliario</option>
+        </select>
+      </div>
+      <div class="field"><label class="f-label">Mix SV</label>
+        <select id="sens_mix" onchange="renderSens()">
+          <option value="1">100% con vivienda</option>
+          <option value="0.75" selected>75% con viv / 25% sin viv</option>
+          <option value="0.5">50/50</option>
+          <option value="0">100% sin vivienda</option>
+        </select>
+      </div>
+      <div class="field" id="sens-vc-tipo-wrap"><label class="f-label">Tipo VC</label>
+        <select id="sens_vc_tipo" onchange="renderSens()">
+          <option value="aliada">Solo Aliadas (25 pts)</option>
+          <option value="estrategica">Solo Estratégicas (40 pts)</option>
+          <option value="mix">Mix 50/50</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <p style="font-size:12px;color:var(--text-3);font-weight:600;margin-bottom:14px">Proyección trimestral = mes × 3. Verde solo si se cumple el candado mínimo de VC.</p>
+  <div style="overflow-x:auto;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:16px;box-shadow:var(--shadow)">
+    <div id="sens-table"></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:11px;font-weight:700">
+    <span style="background:var(--red-dim);color:var(--red);padding:3px 10px;border-radius:10px">🔒 Sin candado</span>
+    <span style="background:var(--bg);color:var(--text-3);padding:3px 10px;border-radius:10px;border:1px solid var(--border)">Puntos insuficientes</span>
+    <span style="background:var(--amber-dim);color:var(--amber);padding:3px 10px;border-radius:10px">30% habilitado</span>
+    <span style="background:var(--green-dim);color:var(--green);padding:3px 10px;border-radius:10px">✓ Bono nivel 1</span>
+    <span style="background:#B7EDD4;color:#065C2F;padding:3px 10px;border-radius:10px">✓ Bono nivel 2</span>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ REFERENCIA ══════════════ -->
+<div id="page-ref" class="page">
+<div class="wrap">
+  <div class="ref-grid">
+    <div class="card"><div class="sec-h">ECH Senior — Comisiones SV</div>
+      <table class="ref-tbl"><thead><tr><th>Rango</th><th>Con viv.</th><th>Sin viv.</th></tr></thead>
+      <tbody><tr><td>9–11 u.</td><td>9%</td><td>6%</td></tr><tr><td>12–16 u.</td><td>20%</td><td>14%</td></tr><tr><td>≥17 u.</td><td>30%</td><td>21%</td></tr></tbody></table>
+      <div class="sec-h">Bono trimestral</div>
+      <table class="ref-tbl"><thead><tr><th>Puntos</th><th>Bono (COP)</th></tr></thead>
+      <tbody><tr><td>400–490</td><td>$1.800.000</td></tr><tr><td>&gt;490</td><td>$2.500.000</td></tr></tbody></table>
+      <p class="nota">Requiere ≥25 referidos/trim · Meta creación propia mensual</p></div>
+
+    <div class="card"><div class="sec-h">ECH Junior — Comisiones SV</div>
+      <table class="ref-tbl"><thead><tr><th>Rango</th><th>Con viv.</th><th>Sin viv.</th></tr></thead>
+      <tbody><tr><td>3–9 u.</td><td>4%</td><td>3%</td></tr><tr><td>10–14 u.</td><td>9%</td><td>6%</td></tr><tr><td>≥15 u.</td><td>13%</td><td>9%</td></tr></tbody></table>
+      <div class="sec-h">Bono trimestral</div>
+      <table class="ref-tbl"><thead><tr><th>Puntos</th><th>Bono (COP)</th></tr></thead>
+      <tbody><tr><td>260–280</td><td>$1.200.000</td></tr><tr><td>&gt;281</td><td>$1.500.000</td></tr></tbody></table>
+      <p class="nota">Requiere ≥15 referidos/trim</p></div>
+
+    <div class="card"><div class="sec-h">Consultor Aprendiz — SV (mes 7+)</div>
+      <table class="ref-tbl"><thead><tr><th>Rango</th><th>Con viv.</th><th>Sin viv.</th></tr></thead>
+      <tbody><tr><td>1–4</td><td>35%</td><td>25%</td></tr><tr><td>5–9</td><td>50%</td><td>35%</td></tr><tr><td>10–14</td><td>60%</td><td>45%</td></tr><tr><td>≥15</td><td>75%</td><td>55%</td></tr></tbody></table>
+      <div class="sec-h">Bono trimestral</div>
+      <table class="ref-tbl"><thead><tr><th>Puntos</th><th>Bono (USD)</th></tr></thead>
+      <tbody><tr><td>250–350</td><td>$1.500</td></tr><tr><td>&gt;351</td><td>$1.800</td></tr></tbody></table>
+      <p class="nota">Meses 1–6: 75% con viv / 60% sin viv (fijo) · Candado: ≥2 VC/trim</p></div>
+
+    <div class="card"><div class="sec-h">Consultor Emprendedor — SV</div>
+      <table class="ref-tbl"><thead><tr><th>Rango</th><th>Con viv.</th><th>Sin viv.</th></tr></thead>
+      <tbody><tr><td>1–7</td><td>45%</td><td>30%</td></tr><tr><td>8–11</td><td>60%</td><td>45%</td></tr><tr><td>≥12</td><td>75%</td><td>55%</td></tr></tbody></table>
+      <div class="sec-h">Bono trimestral</div>
+      <table class="ref-tbl"><thead><tr><th>Puntos</th><th>Bono (USD)</th></tr></thead>
+      <tbody><tr><td>350–400</td><td>$2.200</td></tr><tr><td>&gt;401</td><td>$2.500</td></tr></tbody></table>
+      <p class="nota">Candado: ≥5 VC/trim · 3 VC = 30% del bono</p></div>
+
+    <div class="card"><div class="sec-h">Consultor Experto — SV</div>
+      <table class="ref-tbl"><thead><tr><th>Rango</th><th>Con viv.</th><th>Sin viv.</th></tr></thead>
+      <tbody><tr><td>1–9</td><td>50%</td><td>35%</td></tr><tr><td>10–13</td><td>70%</td><td>45%</td></tr><tr><td>≥14</td><td>75%</td><td>55%</td></tr></tbody></table>
+      <div class="sec-h">Bono trimestral</div>
+      <table class="ref-tbl"><thead><tr><th>Puntos</th><th>Bono (USD)</th></tr></thead>
+      <tbody><tr><td>400–490</td><td>$2.500</td></tr><tr><td>&gt;491</td><td>$2.800</td></tr></tbody></table>
+      <p class="nota">Candado: ≥7 VC/trim · 5 VC = 30% · SV sin viv: reliquidación a 6 meses</p></div>
+
+    <div class="card"><div class="sec-h">Esp. Inmobiliario — Comisiones VC</div>
+      <table class="ref-tbl"><thead><tr><th>Unid./mes</th><th>A</th><th>AA</th><th>AAA</th></tr></thead>
+      <tbody><tr><td>1–4</td><td>0.20%</td><td>0.27%</td><td>0.35%</td></tr><tr><td>5–8</td><td>0.22%</td><td>0.30%</td><td>0.38%</td></tr><tr><td>9–12</td><td>0.25%</td><td>0.33%</td><td>0.42%</td></tr><tr><td>≥13</td><td>0.30%</td><td>0.37%</td><td>0.50%</td></tr></tbody></table>
+      <div class="sec-h">Bono trimestral</div>
+      <table class="ref-tbl"><thead><tr><th>Puntos</th><th>Bono (COP)</th></tr></thead>
+      <tbody><tr><td>400–500</td><td>$2.000.000</td></tr><tr><td>&gt;500</td><td>$3.700.000</td></tr></tbody></table></div>
+
+    <div class="card"><div class="sec-h">Vivecasas % Comisión — Consultores</div>
+      <table class="ref-tbl"><thead><tr><th>Cat.</th><th>1 VC</th><th>2–3 VC</th><th>≥4 VC</th></tr></thead>
+      <tbody><tr><td>A</td><td>0.52%</td><td>0.55%</td><td>0.56%</td></tr><tr><td>AA</td><td>0.79%</td><td>0.83%</td><td>0.85%</td></tr><tr><td>AAA</td><td>1.31%</td><td>1.38%</td><td>1.41%</td></tr></tbody></table>
+      <div class="sec-h">Anticipo fijo 1ª parte</div>
+      <table class="ref-tbl"><thead><tr><th>Valor inmueble (COP)</th><th>Anticipo (USD)</th></tr></thead>
+      <tbody><tr><td>$90M – $270M</td><td>220</td></tr><tr><td>$270M – $480M</td><td>420</td></tr><tr><td>$480M – $600M</td><td>650</td></tr><tr><td>≥$600M</td><td>950</td></tr></tbody></table></div>
+
+    <div class="card"><div class="sec-h">Puntos bono trimestral</div>
+      <table class="ref-tbl"><thead><tr><th>Concepto</th><th>ECH</th><th>Consul.</th><th>Inmo.</th></tr></thead>
+      <tbody>
+        <tr><td>SV con vivienda</td><td>10</td><td>10</td><td>—</td></tr>
+        <tr><td>SV sin vivienda</td><td>5</td><td>5</td><td>—</td></tr>
+        <tr><td>SV con viv. creación propia (Experto)</td><td>—</td><td>15*</td><td>—</td></tr>
+        <tr><td>VC Aliada</td><td>—</td><td>25</td><td>20</td></tr>
+        <tr><td>VC Estratégica</td><td>—</td><td>40</td><td>—</td></tr>
+        <tr><td>VC B2B / Creación propia</td><td>—</td><td>—</td><td>40</td></tr>
+      </tbody></table>
+      <p class="nota">* Solo Consultor Experto</p></div>
+  </div>
+</div>
+</div>
+
+<script>
+var ROL='ech', FASE='late';
+
+function N(id){return parseFloat(document.getElementById(id).value)||0;}
+function TRM(){return N('trm_val')||4200;}
+function fCOP(v){return '$'+Math.round(v).toLocaleString('es-CO');}
+function fUSD(v){return 'USD '+(Math.round(v)).toLocaleString('es-CO');}
+function show(id){document.getElementById(id).style.display='';}
+function hide(id){document.getElementById(id).style.display='none';}
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(id==='sens')renderSens();
+}
+
+function setRole(r){
+  ROL=r;
+  document.querySelectorAll('.role-btn').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('rb-'+r).classList.add('active');
+  updateUI();calc();
+}
+function setToggle(t){
+  FASE=t;
+  document.getElementById('tog-early').classList.toggle('active',t==='early');
+  document.getElementById('tog-late').classList.toggle('active',t==='late');
+  calc();
+}
+
+function updateUI(){
+  var isCons=['aprendiz','emprendedor','experto'].includes(ROL);
+  var isECH=['ech','echj'].includes(ROL);
+  var isInmo=ROL==='inmobiliario';
+  // SV
+  if(isECH){show('sv-ech-fields');hide('sv-cons-fields');show('panel-sv');}
+  if(isCons){hide('sv-ech-fields');show('sv-cons-fields');show('panel-sv');}
+  if(isInmo){hide('panel-sv');}
+  // VC
+  isCons?show('panel-vc-cons'):hide('panel-vc-cons');
+  isInmo?show('panel-vc-inmo'):hide('panel-vc-inmo');
+  // Bolivar
+  isCons?show('panel-bolivar'):hide('panel-bolivar');
+  // Aprendiz toggle
+  ROL==='aprendiz'?show('aprendiz-toggle'):hide('aprendiz-toggle');
+  // Desistidos
+  show('vc-desistidos');
+  if(!isCons&&!isInmo)hide('vc-desistidos');
+  isECH?show('sv-desistidos-ech'):hide('sv-desistidos-ech');
+  isCons?show('sv-desistidos-cons'):hide('sv-desistidos-cons');
+  // Varado label
+  var nota=document.getElementById('varado-nota');
+  if(nota){
+    if(isECH)nota.textContent='+$100.000 COP c/u';
+    else if(ROL==='experto')nota.textContent='+USD 100 c/u';
+    else if(isCons)nota.textContent='+USD 60 c/u';
+    else nota.textContent='N/A';
+  }
+  show('vc-desistidos');
+  if(isECH){show('vc-desistidos');show('sv-desistidos-ech');hide('sv-desistidos-cons');}
+  if(isCons){show('vc-desistidos');hide('sv-desistidos-ech');show('sv-desistidos-cons');}
+  if(isInmo){show('vc-desistidos');hide('sv-desistidos-ech');hide('sv-desistidos-cons');}
+}
+
+// ── RATE TABLES ──
+function rateSV_ech(tot,viv){
+  if(tot<9)return 0;
+  if(tot<=11)return viv?.09:.06;
+  if(tot<=16)return viv?.20:.14;
+  return viv?.30:.21;
+}
+function rateSV_echj(tot,viv){
+  if(tot<3)return 0;
+  if(tot<=9)return viv?.04:.03;
+  if(tot<=14)return viv?.09:.06;
+  return viv?.13:.09;
+}
+function rateSV_cons(rol,tot,viv,fase){
+  if(rol==='aprendiz'&&fase==='early')return viv?.75:.60;
+  var t;
+  if(rol==='aprendiz')t=[{m:4,cv:.35,sv:.25},{m:9,cv:.50,sv:.35},{m:14,cv:.60,sv:.45},{m:1e9,cv:.75,sv:.55}];
+  else if(rol==='emprendedor')t=[{m:7,cv:.45,sv:.30},{m:11,cv:.60,sv:.45},{m:1e9,cv:.75,sv:.55}];
+  else t=[{m:9,cv:.50,sv:.35},{m:13,cv:.70,sv:.45},{m:1e9,cv:.75,sv:.55}];
+  for(var i=0;i<t.length;i++)if(tot<=t[i].m)return viv?t[i].cv:t[i].sv;
+  return 0;
+}
+function pctVC_cons(cat,tot){
+  var tbl={A:[{m:1,p:.0052},{m:3,p:.0055},{m:1e9,p:.0056}],AA:[{m:1,p:.0079},{m:3,p:.0083},{m:1e9,p:.0085}],AAA:[{m:1,p:.0131},{m:3,p:.0138},{m:1e9,p:.0141}]};
+  var r=tbl[cat];for(var i=0;i<r.length;i++)if(tot<=r[i].m)return r[i].p;
+  return r[r.length-1].p;
+}
+function anticipo_cons(vm){var v=vm*1e6;if(v<=270e6)return 220;if(v<=480e6)return 420;if(v<=600e6)return 650;return 950;}
+function pctVC_inmo(cat,tot){
+  var t={A:[[4,.002],[8,.0022],[12,.0025],[1e9,.003]],AA:[[4,.0027],[8,.003],[12,.0033],[1e9,.0037]],AAA:[[4,.0035],[8,.0038],[12,.0042],[1e9,.005]]};
+  var r=t[cat];for(var i=0;i<r.length;i++)if(tot<=r[i][0])return r[i][1];
+  return r[r.length-1][1];
+}
+function anticipo_inmo(vm){var v=vm*1e6;if(v<=270e6)return 300000;if(v<=480e6)return 560000;if(v<=600e6)return 900000;return 1450000;}
+
+// ── BAR HELPER ──
+function ptsBar(pts,meta1,meta2){
+  var pct=Math.min(100,Math.round(pts/meta2*100));
+  var color=pts>=meta1?'green':'';
+  var pct1=Math.round(meta1/meta2*100);
+  return '<div class="pts-bar-wrap">'+
+    '<div class="pts-bar-track"><div class="pts-bar-fill '+color+'" style="width:'+pct+'%"></div></div>'+
+    '<div class="pts-bar-labels"><span>0</span><span>'+meta1+'pts (Niv1)</span><span>'+meta2+'pts (Niv2)</span></div>'+
+  '</div>';
+}
+
+function calc(){
+  if(ROL==='ech'||ROL==='echj')calcECH();
+  else if(['aprendiz','emprendedor','experto'].includes(ROL))calcCons();
+  else calcInmo();
+}
+
+// ── ECH ──
+function calcECH(){
+  var sr=ROL==='ech';
+  var trm=TRM();
+  var svV=N('sv_viv'),svN=N('sv_noviv'),svVal=N('sv_valor_cop');
+  var tot=svV+svN;
+  var rV=sr?rateSV_ech(tot,true):rateSV_echj(tot,true);
+  var rN=sr?rateSV_ech(tot,false):rateSV_echj(tot,false);
+  var cV=svV*svVal*rV, cN=svN*svVal*rN, comSV=cV+cN;
+  var var_=N('varados_sv'), varCom=var_*100000;
+  var desU=N('des_sv_u'),desV=N('des_sv_v'),rev=desU*desV;
+  var netMes=comSV+varCom-rev;
+  var ptsV=svV*10,ptsN=svN*5,ptsMes=ptsV+ptsN,ptsTrim=ptsMes*3;
+  var BD=sr?{p1:400,p2:490,b1:1800000,b2:2500000}:{p1:260,p2:280,b1:1200000,b2:1500000};
+  var bono=0,bClass='bono-no',bMsg='';
+  if(ptsTrim>=BD.p2){bono=BD.b2;bClass='bono-ok';bMsg='✓ Nivel 2 — bono máximo';}
+  else if(ptsTrim>=BD.p1){bono=BD.b1;bClass='bono-ok';bMsg='✓ Nivel 1';}
+  else{bMsg='⚠ '+ptsTrim+' pts — necesita '+BD.p1+' para nivel 1';}
+  var totTrim=netMes*3+bono;
+  var rolLabel=sr?'ECH Senior':'ECH Junior';
+  var refMin=sr?25:15;
+
+  document.getElementById('resultado').innerHTML=
+  '<div class="hero-total">'+
+    '<div>'+
+      '<div class="hero-label">Ingreso neto estimado</div>'+
+      '<div class="hero-role">'+rolLabel+' · <span style="color:rgba(255,255,255,.5)">Serv. Viventa</span></div>'+
+      '<div class="hero-amount">'+fCOP(netMes).replace('$','')+'<span class="hero-currency">COP</span></div>'+
+      '<div class="hero-sub">'+tot+' SV totales · tasa con viv: '+(rV*100).toFixed(0)+'% / sin viv: '+(rN*100).toFixed(0)+'%</div>'+
+    '</div>'+
+    '<div class="hero-badges">'+
+      '<span class="hero-pill">'+ptsMes+' pts/mes</span>'+
+      '<span class="hero-pill '+(ptsTrim>=BD.p1?'pink':'')+'">'+ptsTrim+' pts trim</span>'+
+    '</div>'+
+  '</div>'+
+
+  '<div class="metrics" style="grid-template-columns:repeat(3,1fr)">'+
+    '<div class="metric"><div class="m-lbl">Comisión SV</div><div class="m-val">'+fCOP(comSV)+'</div><div class="m-sub">'+tot+' unidades</div></div>'+
+    '<div class="metric"><div class="m-lbl">Varados cobrados</div><div class="m-val">'+fCOP(varCom)+'</div><div class="m-sub">'+var_+' u. × $100K</div></div>'+
+    '<div class="metric accent"><div class="m-lbl">Total neto mes</div><div class="m-val">'+fCOP(netMes)+'</div><div class="m-sub">'+(rev>0?'−'+fCOP(rev)+' reversión':'sin reversiones')+'</div></div>'+
+  '</div>'+
+
+  '<div class="card res-section">'+
+    '<div class="card-label">Desglose SV</div>'+
+    '<div class="breakdown">'+
+      '<div class="bk-row sub"><span>'+svV+' u. con vivienda × '+(rV*100).toFixed(0)+'% × '+fCOP(svVal)+'</span><span>'+fCOP(cV)+'</span></div>'+
+      '<div class="bk-row sub"><span>'+svN+' u. sin vivienda × '+(rN*100).toFixed(0)+'% × '+fCOP(svVal)+'</span><span>'+fCOP(cN)+'</span></div>'+
+      (var_>0?'<div class="bk-row sub"><span>'+var_+' varados × $100.000</span><span class="val-pos">'+fCOP(varCom)+'</span></div>':'')+
+      (rev>0?'<div class="bk-row neg"><span>−'+desU+' revertidos × '+fCOP(desV)+'</span><span class="val-neg">−'+fCOP(rev)+'</span></div>':'')+
+      '<div class="bk-row total-line"><span>Total mes</span><span>'+fCOP(netMes)+'</span></div>'+
+    '</div>'+
+    (tot<(sr?9:3)&&tot>0?'<div class="alert alert-warn" style="margin-top:10px">⚠ Volumen por debajo del mínimo comisionable ('+tot+' SV).</div>':'')+
+  '</div>'+
+
+  '<div class="bono-card '+bClass+'">'+
+    '<div class="card-label">Proyección trimestral</div>'+
+    '<div class="metrics" style="grid-template-columns:repeat(3,1fr)">'+
+      '<div class="metric"><div class="m-lbl">Ingresos × 3 meses</div><div class="m-val" style="font-size:17px">'+fCOP(netMes*3)+'</div></div>'+
+      '<div class="metric"><div class="m-lbl">Bono trimestral</div><div class="m-val" style="font-size:17px">'+fCOP(bono)+'</div></div>'+
+      '<div class="metric green"><div class="m-lbl">Total trimestre</div><div class="m-val" style="font-size:17px">'+fCOP(totTrim)+'</div></div>'+
+    '</div>'+
+    ptsBar(ptsTrim,BD.p1,BD.p2)+
+    '<div class="alert '+(bClass==='bono-ok'?'alert-ok':'alert-warn')+'">'+bMsg+'</div>'+
+    '<p class="nota" style="margin-top:8px">Requiere ≥'+refMin+' referidos/trim · Meta creación propia mensual obligatoria · Pago 45 días tras cierre trimestre</p>'+
+  '</div>';
+}
+
+// ── CONSULTORES ──
+function calcCons(){
+  var rol=ROL, fase=FASE, trm=TRM();
+  var svV=N('sv_viv_c'),svN=N('sv_noviv_c'),svVal=N('sv_valor_usd');
+  var totSV=svV+svN;
+  var rV=rateSV_cons(rol,totSV,true,fase), rN=rateSV_cons(rol,totSV,false,fase);
+  var cSVv=svV*svVal*rV, cSVn=svN*svVal*rN, comSV=cSVv+cSVn;
+  var var_=N('varados_sv'), varUSD=rol==='experto'?100:60, varCom=var_*varUSD;
+  var desC_u=N('des_sv_cons_u'),desC_v=N('des_sv_cons_v'),revSV=desC_u*desC_v*.5;
+
+  // VC
+  var vcE={aaa:N('ce_aaa'),aa:N('ce_aa'),a:N('ce_a')};
+  var vpE={aaa:N('vce_aaa'),aa:N('vce_aa'),a:N('vce_a')};
+  var vcA={aaa:N('ca_aaa'),aa:N('ca_aa'),a:N('ca_a')};
+  var vpA={aaa:N('vca_aaa'),aa:N('vca_aa'),a:N('vca_a')};
+  var totVC=vcE.aaa+vcE.aa+vcE.a+vcA.aaa+vcA.aa+vcA.a;
+
+  function cEst(n,vm,cat){if(!n)return 0;return n*(vm*1e6)*pctVC_cons(cat,totVC)/trm;}
+  var cEaaa=cEst(vcE.aaa,vpE.aaa,'AAA'),cEaa=cEst(vcE.aa,vpE.aa,'AA'),cEa=cEst(vcE.a,vpE.a,'A');
+  var comEstTot=cEaaa+cEaa+cEa;
+
+  function cAli(n,vm,cat){if(!n)return{ant:0,sal:0};var tot=n*(vm*1e6)*pctVC_cons(cat,totVC)/trm;var ant=n*anticipo_cons(vm);return{ant:ant,sal:Math.max(0,tot-ant)};}
+  var aAaa=cAli(vcA.aaa,vpA.aaa,'AAA'),aAa=cAli(vcA.aa,vpA.aa,'AA'),aA=cAli(vcA.a,vpA.a,'A');
+  var antAliTot=aAaa.ant+aAa.ant+aA.ant, salAliTot=aAaa.sal+aAa.sal+aA.sal;
+
+  var desEu=N('des_est_u'),desEv=N('des_est_v'),desAu=N('des_ali_u'),desAv=N('des_ali_v');
+  var revVC=desEu*desEv+desAu*desAv;
+  var bol=N('bolivar_u'), bonoEst=bol>=4?500:bol>=3?300:0;
+  var cobVC=comEstTot+antAliTot;
+  var netMes=comSV+varCom+cobVC+bonoEst-revSV-revVC;
+
+  // Puntos
+  var pSVv=svV*(rol==='experto'?15:10), pSVn=svN*5;
+  var pEstVC=(vcE.aaa+vcE.aa+vcE.a)*40, pAliVC=(vcA.aaa+vcA.aa+vcA.a)*25;
+  var ptsMes=pSVv+pSVn+pEstVC+pAliVC, ptsTrim=ptsMes*3, vcTrim=totVC*3;
+
+  var BONOS={aprendiz:{min:2,part:null,p1:250,p2:351,b1:1500,b2:1800},emprendedor:{min:5,part:3,p1:350,p2:401,b1:2200,b2:2500},experto:{min:7,part:5,p1:400,p2:491,b1:2500,b2:2800}};
+  var bd=BONOS[rol];
+  var bono=0,bClass='bono-no',bMsg='';
+  var cOk=vcTrim>=bd.min, cPart=bd.part&&vcTrim>=bd.part;
+  if(!cOk&&!cPart){bMsg='🔒 Sin bono — candado '+bd.min+' VC/trim no cumplido ('+vcTrim+' actuales)';}
+  else if(cPart&&!cOk&&ptsTrim>=bd.p1){bono=bd.b1*.3;bClass='bono-part';bMsg='30% habilitado — '+vcTrim+' VC/trim (mínimo parcial '+bd.part+')';}
+  else if(!cOk){bMsg='🔒 '+vcTrim+' VC/trim — candado '+bd.min+' VC no cumplido';}
+  else if(ptsTrim>=bd.p2){bono=bd.b2;bClass='bono-ok';bMsg='✓ Nivel 2 — bono máximo';}
+  else if(ptsTrim>=bd.p1){bono=bd.b1;bClass='bono-ok';bMsg='✓ Nivel 1';}
+  else{bMsg='Candado OK — puntos insuficientes ('+ptsTrim+'/'+bd.p1+')';}
+
+  var totTrim=netMes*3+bono;
+  var rLabel={aprendiz:'Consultor Aprendiz',emprendedor:'Consultor Emprendedor',experto:'Consultor Experto'}[rol];
+  var faseLabel=(rol==='aprendiz'&&fase==='early')?' · Plan Impulso':'';
+
+  document.getElementById('resultado').innerHTML=
+  '<div class="hero-total">'+
+    '<div>'+
+      '<div class="hero-label">Ingreso neto estimado</div>'+
+      '<div class="hero-role">'+rLabel+faseLabel+'</div>'+
+      '<div class="hero-amount">'+fUSD(netMes).replace('USD ','')+'<span class="hero-currency">USD</span></div>'+
+      '<div class="hero-sub">'+totSV+' SV · '+totVC+' VC · TRM: '+Math.round(trm).toLocaleString('es-CO')+'</div>'+
+    '</div>'+
+    '<div class="hero-badges">'+
+      '<span class="hero-pill">'+ptsMes+' pts/mes</span>'+
+      '<span class="hero-pill '+(bClass==='bono-ok'?'pink':bClass==='bono-part'?'yellow':'')+'">'+ptsTrim+' pts trim</span>'+
+      (salAliTot>0?'<span class="hero-pill" style="background:rgba(255,193,7,.2);color:#F5D900">'+fUSD(salAliTot)+' pendiente</span>':'')+
+    '</div>'+
+  '</div>'+
+
+  '<div class="metrics" style="grid-template-columns:repeat(4,1fr)">'+
+    '<div class="metric"><div class="m-lbl">Com. SV</div><div class="m-val" style="font-size:17px">'+fUSD(comSV+varCom-revSV)+'</div><div class="m-sub">'+totSV+' u.</div></div>'+
+    '<div class="metric"><div class="m-lbl">VC cobrado</div><div class="m-val" style="font-size:17px;color:var(--green)">'+fUSD(cobVC-revVC)+'</div><div class="m-sub">'+totVC+' VC</div></div>'+
+    '<div class="metric"><div class="m-lbl">Bono estrat.</div><div class="m-val" style="font-size:17px">'+fUSD(bonoEst)+'</div><div class="m-sub">'+bol+' ventas</div></div>'+
+    '<div class="metric accent"><div class="m-lbl">Total neto mes</div><div class="m-val">'+fUSD(netMes)+'</div><div class="m-sub">'+(revSV+revVC>0?'−'+fUSD(revSV+revVC)+' rev.':'sin rev.')+'</div></div>'+
+  '</div>'+
+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">'+
+    '<div class="card res-section">'+
+      '<div class="card-label">Desglose SV</div>'+
+      '<div class="breakdown">'+
+        '<div class="bk-row sub"><span>'+svV+' con viv × '+(rV*100).toFixed(0)+'% × $'+svVal+'</span><span>'+fUSD(cSVv)+'</span></div>'+
+        '<div class="bk-row sub"><span>'+svN+' sin viv × '+(rN*100).toFixed(0)+'% × $'+svVal+'</span><span>'+fUSD(cSVn)+'</span></div>'+
+        (var_>0?'<div class="bk-row sub"><span>'+var_+' varados × $'+varUSD+'</span><span class="val-pos">'+fUSD(varCom)+'</span></div>':'')+
+        (revSV>0?'<div class="bk-row neg"><span>−'+desC_u+' rev. 50% × $'+desC_v+'</span><span class="val-neg">−'+fUSD(revSV)+'</span></div>':'')+
+        '<div class="bk-row total-line"><span>Total SV neto</span><span>'+fUSD(comSV+varCom-revSV)+'</span></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="card res-section">'+
+      '<div class="card-label">Desglose Vivecasas</div>'+
+      '<div class="breakdown">'+
+        (comEstTot>0?'<div class="bk-row" style="font-size:10px;font-weight:800;color:var(--purple);letter-spacing:.05em">ESTRATÉGICAS — 100% este mes</div>'+
+          (cEaaa>0?'<div class="bk-row indent"><span>'+vcE.aaa+' AAA × '+(pctVC_cons('AAA',totVC)*100).toFixed(2)+'%</span><span class="val-pos">'+fUSD(cEaaa)+'</span></div>':'')+
+          (cEaa>0?'<div class="bk-row indent"><span>'+vcE.aa+' AA × '+(pctVC_cons('AA',totVC)*100).toFixed(2)+'%</span><span class="val-pos">'+fUSD(cEaa)+'</span></div>':'')+
+          (cEa>0?'<div class="bk-row indent"><span>'+vcE.a+' A × '+(pctVC_cons('A',totVC)*100).toFixed(2)+'%</span><span class="val-pos">'+fUSD(cEa)+'</span></div>':'')
+        :'')+
+        (antAliTot>0?'<div class="bk-row" style="font-size:10px;font-weight:800;color:var(--navy);letter-spacing:.05em;margin-top:4px">ALIADAS — anticipo este mes</div>'+
+          (aAaa.ant>0?'<div class="bk-row indent"><span>'+vcA.aaa+' AAA anticipo</span><span class="val-pos">'+fUSD(aAaa.ant)+'</span></div>'+
+            (aAaa.sal>0?'<div class="bk-row indent pending"><span>→ saldo 2ª parte</span><span>'+fUSD(aAaa.sal)+'</span></div>':''): '')+
+          (aAa.ant>0?'<div class="bk-row indent"><span>'+vcA.aa+' AA anticipo</span><span class="val-pos">'+fUSD(aAa.ant)+'</span></div>'+
+            (aAa.sal>0?'<div class="bk-row indent pending"><span>→ saldo 2ª parte</span><span>'+fUSD(aAa.sal)+'</span></div>':''): '')+
+          (aA.ant>0?'<div class="bk-row indent"><span>'+vcA.a+' A anticipo</span><span class="val-pos">'+fUSD(aA.ant)+'</span></div>'+
+            (aA.sal>0?'<div class="bk-row indent pending"><span>→ saldo 2ª parte</span><span>'+fUSD(aA.sal)+'</span></div>':''): '')
+        :'')+
+        (revVC>0?'<div class="bk-row neg"><span>Desistidos</span><span class="val-neg">−'+fUSD(revVC)+'</span></div>':'')+
+        '<div class="bk-row total-line"><span>Cobrado este mes</span><span style="color:var(--green)">'+fUSD(cobVC-revVC)+'</span></div>'+
+        (salAliTot>0?'<div class="bk-row pending"><span>Saldo pendiente 2ª parte</span><span>'+fUSD(salAliTot)+'</span></div>':'')+
+      '</div>'+
+    '</div>'+
+  '</div>'+
+
+  (salAliTot>0?'<div class="alert alert-warn" style="margin-bottom:14px">⏳ Saldo pendiente VC aliadas (2ª parte): '+fUSD(salAliTot)+' — se paga cuando constructora recibe factura</div>':'')+
+
+  '<div class="bono-card '+bClass+'">'+
+    '<div class="card-label">Proyección trimestral</div>'+
+    '<div class="metrics" style="grid-template-columns:repeat(4,1fr)">'+
+      '<div class="metric"><div class="m-lbl">Ingresos × 3</div><div class="m-val" style="font-size:16px">'+fUSD(netMes*3)+'</div></div>'+
+      '<div class="metric"><div class="m-lbl">VC trim.</div><div class="m-val">'+vcTrim+'</div><div class="m-sub">mínimo '+bd.min+'</div></div>'+
+      '<div class="metric"><div class="m-lbl">Puntos trim.</div><div class="m-val">'+ptsTrim+'</div><div class="m-sub">meta '+bd.p1+'</div></div>'+
+      '<div class="metric green"><div class="m-lbl">Total trim. (+bono)</div><div class="m-val">'+fUSD(totTrim)+'</div><div class="m-sub">'+fUSD(bono)+' bono</div></div>'+
+    '</div>'+
+    ptsBar(ptsTrim,bd.p1,bd.p2)+
+    '<div class="alert '+(bClass==='bono-ok'?'alert-ok':bClass==='bono-part'?'alert-warn':'alert-err')+'">'+bMsg+'</div>'+
+  '</div>';
+}
+
+// ── INMOBILIARIO ──
+function calcInmo(){
+  var trm=TRM();
+  var u={aaa:N('i_aaa'),aa:N('i_aa'),a:N('i_a'),b2b:N('i_b2b')};
+  var v={aaa:N('vi_aaa'),aa:N('vi_aa'),a:N('vi_a'),b2b:N('vi_b2b')};
+  var tot=u.aaa+u.aa+u.a+u.b2b;
+  var pAAA=pctVC_inmo('AAA',tot),pAA=pctVC_inmo('AA',tot),pA=pctVC_inmo('A',tot);
+  var cAAA=u.aaa*v.aaa*1e6*pAAA,cAA=u.aa*v.aa*1e6*pAA,cA=u.a*v.a*1e6*pA,cB2B=u.b2b*v.b2b*1e6*pAAA;
+  var comTot=cAAA+cAA+cA+cB2B;
+  var antAAA=u.aaa*anticipo_inmo(v.aaa),antAA=u.aa*anticipo_inmo(v.aa),antA=u.a*anticipo_inmo(v.a),antB2B=u.b2b*anticipo_inmo(v.b2b);
+  var antTot=antAAA+antAA+antA+antB2B, saldo=Math.max(0,comTot-antTot);
+  var desEu=N('des_est_u'),desEv=N('des_est_v'), revVC=desEu*desEv;
+  var vb=u.b2b, boloCOP=vb>=3?1000000:vb>=2?700000:0;
+  var cobMes=antTot+boloCOP-revVC;
+  var ptsVC=(u.aaa+u.aa+u.a)*20, ptsB2B=u.b2b*40, ptsMes=ptsVC+ptsB2B, ptsTrim=ptsMes*3;
+  var BI={p1:400,p2:500,b1:2000000,b2:3700000};
+  var bono=0,bClass='bono-no',bMsg='';
+  if(ptsTrim>=BI.p2){bono=BI.b2;bClass='bono-ok';bMsg='✓ Nivel 2 — bono máximo';}
+  else if(ptsTrim>=BI.p1){bono=BI.b1;bClass='bono-ok';bMsg='✓ Nivel 1';}
+  else{bMsg='Puntos insuficientes ('+ptsTrim+'/'+BI.p1+')';}
+  var totTrim=cobMes*3+bono;
+
+  document.getElementById('resultado').innerHTML=
+  '<div class="hero-total">'+
+    '<div>'+
+      '<div class="hero-label">Ingreso neto estimado</div>'+
+      '<div class="hero-role">Especialista Inmobiliario · <span style="color:rgba(255,255,255,.5)">Vivecasas</span></div>'+
+      '<div class="hero-amount">'+fCOP(cobMes).replace('$','')+'<span class="hero-currency">COP</span></div>'+
+      '<div class="hero-sub">'+tot+' VC vendidas · anticipo 1ª parte</div>'+
+    '</div>'+
+    '<div class="hero-badges">'+
+      '<span class="hero-pill">'+ptsMes+' pts/mes</span>'+
+      '<span class="hero-pill '+(ptsTrim>=BI.p1?'pink':'')+'">'+ptsTrim+' pts trim</span>'+
+      (saldo>0?'<span class="hero-pill" style="background:rgba(255,193,7,.2);color:#F5D900">'+fCOP(saldo)+' pendiente</span>':'')+
+    '</div>'+
+  '</div>'+
+
+  '<div class="metrics" style="grid-template-columns:repeat(3,1fr)">'+
+    '<div class="metric"><div class="m-lbl">Anticipo 1ª parte</div><div class="m-val" style="font-size:17px">'+fCOP(antTot)+'</div><div class="m-sub">'+tot+' VC este mes</div></div>'+
+    '<div class="metric"><div class="m-lbl">Saldo pendiente 2ª</div><div class="m-val" style="font-size:17px;color:var(--amber)">'+fCOP(saldo)+'</div><div class="m-sub">Al recibir factura</div></div>'+
+    '<div class="metric accent"><div class="m-lbl">Cobrado este mes</div><div class="m-val">'+fCOP(cobMes)+'</div><div class="m-sub">anticipo + bono Bolívar</div></div>'+
+  '</div>'+
+
+  '<div class="card res-section">'+
+    '<div class="card-label">Desglose Vivecasas</div>'+
+    '<div class="breakdown">'+
+      (u.aaa>0?'<div class="bk-row sub"><span>'+u.aaa+' AAA × '+(pAAA*100).toFixed(2)+'%</span><span>'+fCOP(cAAA)+'</span></div><div class="bk-row indent pending"><span>→ Anticipo 1ª</span><span>'+fCOP(antAAA)+'</span></div>':'')+
+      (u.aa>0?'<div class="bk-row sub"><span>'+u.aa+' AA × '+(pAA*100).toFixed(2)+'%</span><span>'+fCOP(cAA)+'</span></div><div class="bk-row indent pending"><span>→ Anticipo 1ª</span><span>'+fCOP(antAA)+'</span></div>':'')+
+      (u.a>0?'<div class="bk-row sub"><span>'+u.a+' A × '+(pA*100).toFixed(2)+'%</span><span>'+fCOP(cA)+'</span></div><div class="bk-row indent pending"><span>→ Anticipo 1ª</span><span>'+fCOP(antA)+'</span></div>':'')+
+      (u.b2b>0?'<div class="bk-row sub" style="color:var(--purple)"><span>'+u.b2b+' B2B/Creación propia</span><span>'+fCOP(cB2B)+'</span></div><div class="bk-row indent pending"><span>→ Anticipo 1ª</span><span>'+fCOP(antB2B)+'</span></div>':'')+
+      (revVC>0?'<div class="bk-row neg"><span>Desistidos: reversión</span><span class="val-neg">−'+fCOP(revVC)+'</span></div>':'')+
+      '<div class="bk-row total-line"><span>Comisión total (1ª + 2ª)</span><span>'+fCOP(comTot-revVC)+'</span></div>'+
+      '<div class="bk-row sub pending"><span>Cobrado hoy (anticipo)</span><span>'+fCOP(antTot)+'</span></div>'+
+      '<div class="bk-row pending"><span>Saldo 2ª parte pendiente</span><span>'+fCOP(saldo)+'</span></div>'+
+      (boloCOP>0?'<div class="bk-row sub" style="color:var(--purple)"><span>Bono Bolívar ('+vb+' ventas B2B)</span><span class="val-pos">'+fCOP(boloCOP)+'</span></div>':'')+
+    '</div>'+
+    (tot<6?'<div class="alert alert-warn" style="margin-top:10px">⚠ Cuota mínima: 18 VC/trim (≈6/mes). Actual: '+tot+'/mes</div>':'')+
+  '</div>'+
+
+  '<div class="bono-card '+bClass+'">'+
+    '<div class="card-label">Proyección trimestral</div>'+
+    '<div class="metrics" style="grid-template-columns:repeat(3,1fr)">'+
+      '<div class="metric"><div class="m-lbl">Cobrado × 3</div><div class="m-val" style="font-size:17px">'+fCOP(cobMes*3)+'</div></div>'+
+      '<div class="metric"><div class="m-lbl">Puntos trim.</div><div class="m-val">'+ptsTrim+'</div><div class="m-sub">meta '+BI.p1+'</div></div>'+
+      '<div class="metric green"><div class="m-lbl">Total trim. (+bono)</div><div class="m-val" style="font-size:17px">'+fCOP(totTrim)+'</div><div class="m-sub">'+fCOP(bono)+' bono</div></div>'+
+    '</div>'+
+    ptsBar(ptsTrim,BI.p1,BI.p2)+
+    '<div class="alert '+(bClass==='bono-ok'?'alert-ok':'alert-err')+'">'+bMsg+'</div>'+
+    '<p class="nota" style="margin-top:8px">Requiere creación propia: 18 clientes (1S) / 20 (2S) por trim, de los cuales 3 en "Preventa Ganada"</p>'+
+  '</div>';
+}
+
+// ── SENSIBILIDAD ──
+function renderSens(){
+  var rol=document.getElementById('sens_rol').value;
+  var mix=parseFloat(document.getElementById('sens_mix').value);
+  var vcTipo=document.getElementById('sens_vc_tipo').value;
+  var isInmo=rol==='inmobiliario';
+  document.getElementById('sens-vc-tipo-wrap').style.display=(['aprendiz','emprendedor','experto'].includes(rol)||isInmo)?'':'none';
+  var pVC=vcTipo==='estrategica'?40:vcTipo==='aliada'?25:32.5;
+  var pSV=mix*10+(1-mix)*5;
+  var bd,svR,vcC;
+  if(rol==='ech'){bd={p1:400,p2:490,b1:1800000,b2:2500000,min:0,part:null};svR=[0,4,6,9,12,16,20];vcC=[0];}
+  else if(rol==='echj'){bd={p1:260,p2:280,b1:1200000,b2:1500000,min:0,part:null};svR=[0,3,6,9,12,15,20];vcC=[0];}
+  else if(rol==='aprendiz'){bd={p1:250,p2:351,b1:1500,b2:1800,min:2,part:null};svR=[0,2,4,6,10,15];vcC=[0,1,2,3,4,6,8];}
+  else if(rol==='emprendedor'){bd={p1:350,p2:401,b1:2200,b2:2500,min:5,part:3};svR=[0,3,6,9,12,15];vcC=[0,1,3,5,6,8,10];}
+  else if(rol==='experto'){bd={p1:400,p2:491,b1:2500,b2:2800,min:7,part:5};svR=[0,3,6,9,12,15];vcC=[0,2,3,5,7,9,12];}
+  else{bd={p1:400,p2:500,b1:2000000,b2:3700000,min:0,part:null};svR=[0];vcC=[0,2,3,4,5,6,8,10,13,15];pVC=vcTipo==='estrategica'?40:20;}
+  var isCOP=['ech','echj','inmobiliario'].includes(rol);
+  var fmt=isCOP?fCOP:fUSD;
+  var html='<table class="heat-tbl"><thead><tr>';
+  if(!isInmo){html+='<th style="text-align:left">SV→ / VC↓</th>';svR.forEach(function(sv){html+='<th>'+sv+' SV<br><span style="font-size:9px;font-weight:600;color:var(--text-3)">'+Math.round(sv*pSV*3)+'p/t</span></th>';});}
+  else{html+='<th style="text-align:left">VC/mes</th><th>Estado bono trim.</th>';}
+  html+='</tr></thead><tbody>';
+  vcC.forEach(function(vc){
+    var vcT=vc*3;
+    html+='<tr><td style="font-weight:800;text-align:left;white-space:nowrap;font-size:12px">'+vc+' VC/mes<br><span style="font-size:10px;color:var(--text-3);font-weight:600">'+vcT+' trim</span></td>';
+    if(!isInmo){
+      svR.forEach(function(sv){
+        var pm=Math.round(sv*pSV)+Math.round(vc*pVC), pt=pm*3;
+        var cOk=bd.min===0||vcT>=bd.min, cPart=bd.part&&vcT>=bd.part;
+        var cls,lbl;
+        if(!cOk&&!cPart){cls='ht-none';lbl='🔒<br>'+pt+'p';}
+        else if(cPart&&!cOk&&pt>=bd.p1){cls='ht-30';lbl='30%<br>'+pt+'p';}
+        else if(!cOk){cls='ht-none';lbl='🔒<br>'+pt+'p';}
+        else if(pt>=bd.p2){cls='ht-over';lbl='✓N2<br>'+pt+'p';}
+        else if(pt>=bd.p1){cls='ht-100';lbl='✓N1<br>'+pt+'p';}
+        else{cls='ht-insuf';lbl='↓pts<br>'+pt+'p';}
+        html+='<td class="'+cls+'" style="line-height:1.6">'+lbl+'</td>';
+      });
+    } else {
+      var pt=Math.round(vc*pVC)*3, cls, lbl;
+      if(pt>=bd.p2){cls='ht-over';lbl='✓ Niv 2 · '+pt+'p';}
+      else if(pt>=bd.p1){cls='ht-100';lbl='✓ Niv 1 · '+pt+'p';}
+      else{cls='ht-insuf';lbl='Insuf. · '+pt+'p';}
+      html+='<td class="'+cls+'">'+lbl+'</td>';
+    }
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+  html+='<div class="alert alert-info" style="margin-top:14px"><strong>'+rol+'</strong>: '+(bd.min>0?'Candado '+bd.min+' VC/trim':'Sin candado')+(bd.part?' · '+bd.part+' VC → 30%':'')+' · N1: '+bd.p1+'pts → '+fmt(bd.b1)+' · N2: '+bd.p2+'pts → '+fmt(bd.b2)+'</div>';
+  document.getElementById('sens-table').innerHTML=html;
+}
+
+setRole('ech');
+setTimeout(renderSens,200);
+</script>
+</body>
+</html>
